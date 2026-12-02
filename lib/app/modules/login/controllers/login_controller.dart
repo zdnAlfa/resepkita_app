@@ -1,29 +1,42 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../core/services/auth_service.dart';
 
-// TUJUAN: Otak dari halaman login. Mengelola state email, password, loading.
-// UNTUK APA: Memisahkan logika validasi & Firebase Auth dari UI.
-// DARI MANA: Prinsip MVVM - ViewModel layer.
-// MASALAH POTENSIAL: Menyimpan password di plain text Rx = celah keamanan.
 class LoginController extends GetxController {
-  final email = ''.obs;
-  final password = ''.obs;
+  // TextEditingController untuk input form
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  
+  // Form key untuk validasi
+  final formKey = GlobalKey<FormState>();
+  
+  // State loading
   final isLoading = false.obs;
 
   @override
-  void onInit() {
-    super.onInit();
-    // Nanti kita isi logic cek user sudah login atau belum
-  }
-
-  Future<void> login() async {
-    // Stub - nanti diisi Firebase Auth logic
-    isLoading.value = true;
-    await Future.delayed(const Duration(seconds: 1));
-    isLoading.value = false;
-  }
-
-  @override
   void onClose() {
+    // Hapus controller biar nggak memory leak
+    emailController.dispose();
+    passwordController.dispose();
     super.onClose();
+  }
+
+  // Validasi & login
+  Future<void> login() async {
+    // Cek validasi form dulu
+    if (!formKey.currentState!.validate()) {
+      return;
+    }
+
+    isLoading.value = true;
+    
+    try {
+      await AuthService.to.login(
+        emailController.text.trim(),
+        passwordController.text,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 }
