@@ -39,7 +39,7 @@ API ini gratis, legal, tanpa API key dan tanpa kartu kredit.
 
 ## Tautan Penting
 
-- **Wireframe UI/UX:** [docs/wireframe/](https://github.com/USERNAME_ANDA/resepkita_app/tree/main/docs/wireframe)
+- **Wireframe UI/UX:** [docs/wireframe/](https://github.com/zdnAlfa/resepkita_app/tree/main/docs/wireframe)
 - **Unduh APK Rilis:** [link menyusul — rilis Hari 6 via branch chore/release-apk]
 
 ## Fitur Wajib yang Diimplementasikan
