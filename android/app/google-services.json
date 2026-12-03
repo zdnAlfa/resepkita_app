@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "158980941081",
+    "project_id": "resepkita-tugasakhir-zaidan",
+    "storage_bucket": "resepkita-tugasakhir-zaidan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158980941081:android:0dc4be4b9ddd8318641188",
+        "android_client_info": {
+          "package_name": "com.example.resepkita_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_HuAszRPzUNDnS1HUGCn363gHMZOnTXs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
