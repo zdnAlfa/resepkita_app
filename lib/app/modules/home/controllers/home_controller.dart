@@ -62,13 +62,24 @@ class HomeController extends GetxController {
     isLoading.value = true;
     isError.value = false;
     try {
-      allMeals.value = await repository.fetchAllMeals();
-      try {
-        categoryValues.value = await repository.fetchCategories();
-      } catch (_) {
-        // Kategori gagal bukan fatal: daftar resep tetap bisa tampil & difilter.
-        categoryValues.value = ['Beef', 'Chicken', 'Seafood', 'Vegetarian', 'Dessert'];
+      final result = await repository.fetchAllMeals();
+      allMeals.value = result.meals;
+
+      if (result.fromCache) {
+        categoryValues.value = _categoriesFromMeals();
+        Get.snackbar(
+          'Mode Offline',
+          'Menampilkan resep yang tersimpan di perangkat.',
+        );
+      } else {
+        try {
+          categoryValues.value = await repository.fetchCategories();
+        } catch (_) {
+          // Kategori gagal bukan fatal: daftar resep tetap bisa tampil & difilter.
+          categoryValues.value = _categoriesFromMeals();
+        }
       }
+
       _applyFilters();
     } catch (e) {
       debugPrint('Home loadAll gagal: $e'); // teknis ke log, bukan ke user
@@ -77,6 +88,17 @@ class HomeController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  List<String> _categoriesFromMeals() {
+    final categories =
+        allMeals
+            .map((meal) => meal.category)
+            .where((category) => category.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+    return categories;
   }
 
   void search(String query) {
@@ -106,8 +128,9 @@ class HomeController extends GetxController {
     }
     final q = searchQuery.value.toLowerCase();
     if (q.isNotEmpty) {
-      filtered =
-          filtered.where((m) => m.title.toLowerCase().contains(q)).toList();
+      filtered = filtered
+          .where((m) => m.title.toLowerCase().contains(q))
+          .toList();
     }
     meals.value = filtered;
   }
