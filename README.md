@@ -55,5 +55,5 @@ API ini gratis, legal, tanpa API key dan tanpa kartu kredit.
 ## Fitur Bonus Opsional yang Diambil
 
 - [x] Filter Kategori (+5): chip kategori reaktif, sinkron dengan pencarian
-- [ ] Offline Storage / Cache Hive CE (+5)
-- [X ] Dark Mode & Light Mode dengan SharedPreferences (+5)
+- [X] Offline Storage / Cache Hive CE (+5)
+- [X] Dark Mode & Light Mode dengan SharedPreferences (+5)

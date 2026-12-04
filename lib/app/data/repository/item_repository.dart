@@ -1,29 +1,36 @@
+import '../local/meal_local_datasource.dart';
 import '../models/item_model.dart';
 import '../remote/item_remote_datasource.dart';
 
-// TUJUAN: Jembatan antara Controller dan DataSource
-// UNTUK APA: Controller nggak perlu tahu data dari API atau Cache
-// DARI MANA: Pattern Repository (Clean Architecture)
-// MASALAH POTENSIAL: Langsung panggil API di Controller = susah test & maintain
-
+// APA: network-first dengan fallback cache.
+// KENAPA: online = data segar + cache diperbarui; offline = cache terakhir, bukan layar kosong.
+// DARI MANA: pola repository yang sama, kini punya dua sumber (remote + local).
 class ItemRepository {
+  ItemRepository({
+    required this.remoteDataSource,
+    required this.localDatasource,
+  });
+
   final ItemRemoteDataSource remoteDataSource;
+  final MealLocalDatasource localDatasource;
 
-  ItemRepository({required this.remoteDataSource});
-
-  Future<List<MealModel>> fetchAllMeals() async {
-    return await remoteDataSource.fetchAllMeals();
+  Future<({List<MealModel> meals, bool fromCache})> fetchAllMeals() async {
+    try {
+      final meals = await remoteDataSource.fetchAllMeals();
+      await localDatasource.saveAll(meals);
+      return (meals: meals, fromCache: false);
+    } catch (_) {
+      final cached = localDatasource.readAll();
+      if (cached.isNotEmpty) return (meals: cached, fromCache: true);
+      rethrow; // belum pernah online sama sekali -> biar state error yang bicara
+    }
   }
 
-  Future<List<MealModel>> searchMeals(String query) async {
-    return await remoteDataSource.searchMeals(query);
-  }
+  Future<List<MealModel>> searchMeals(String query) =>
+      remoteDataSource.searchMeals(query);
 
-  Future<MealModel?> fetchMealDetail(String id) async {
-    return await remoteDataSource.fetchMealDetail(id);
-  }
+  Future<MealModel?> fetchMealDetail(String id) =>
+      remoteDataSource.fetchMealDetail(id);
 
-  Future<List<String>> fetchCategories() async {
-    return await remoteDataSource.fetchCategories();
-  }
+  Future<List<String>> fetchCategories() => remoteDataSource.fetchCategories();
 }
